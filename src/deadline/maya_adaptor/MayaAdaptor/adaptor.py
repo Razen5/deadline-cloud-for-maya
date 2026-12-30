@@ -219,7 +219,7 @@ class MayaAdaptor(Adaptor[AdaptorConfiguration]):
             r"Error:[^\n]*contains legacy render layers[^\n]*uses render setup"
         )
         callback_list = []
-        completed_regexes = [re.compile("MayaClient: Finished Rendering Frame [0-9]+")]
+        completed_regexes = [re.compile("MayaClient: Finished Rendering Frame -?[0-9]+")]
         progress_regexes = [
             re.compile("\\[PROGRESS\\] ([0-9]+) percent"),
             re.compile("([0-9]+)% done"),  # arnold

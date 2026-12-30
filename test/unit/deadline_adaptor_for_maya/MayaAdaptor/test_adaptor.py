@@ -957,6 +957,23 @@ class TestMayaAdaptor_on_cleanup:
         assert match is not None
         mock_update_status.assert_called_once_with(progress=100)
 
+    @pytest.mark.parametrize("frame", ["0", "1", "-1", "-24"])
+    @patch("deadline.maya_adaptor.MayaAdaptor.adaptor.MayaAdaptor.update_status")
+    def test_handle_complete_signed_frames(
+        self, mock_update_status: Mock, frame: str, init_data: dict
+    ):
+        """Tests that rendering completion is detected for positive and negative frames"""
+        adaptor = MayaAdaptor(init_data)
+        complete_regex = adaptor._get_regex_callbacks()[0].regex_list[0]
+
+        match = complete_regex.search(f"MayaClient: Finished Rendering Frame {frame}")
+        assert match is not None
+        adaptor._maya_is_rendering = True
+        adaptor._handle_complete(match)
+
+        assert adaptor._maya_is_rendering is False
+        mock_update_status.assert_called_once_with(progress=100)
+
     handle_progress_params = [
         (0, "[PROGRESS] 99 percent", 99),
         (1, " 45% done - 11 rays/pixel", 45),
